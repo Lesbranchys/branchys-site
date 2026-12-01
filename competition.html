@@ -27,6 +27,8 @@
 .branchys-article-date{color:#a62672;font-weight:700;font-size:.88rem}
 .branchys-article-title{font-size:1.28rem;margin:.35rem 0 .6rem;color:#003f73}
 .branchys-article-body{line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.branchys-markdown-heading{font-weight:700;color:#003f73}
+.branchys-markdown-rule{display:inline-block;width:100%;border-top:1px solid #e4eef5;vertical-align:middle}
 .branchys-competition-intro{max-width:900px}
 @media(max-width:830px){.branchys-competition-grid{grid-template-columns:minmax(0,1fr)}.branchys-competition-calendar iframe{height:310px}}
 
@@ -169,6 +171,33 @@ function renderRuns(container,runs){
     if(Number.isFinite(size)&&size>=8&&size<=32)span.style.fontSize=size+'pt';
     const color=String(run.color||'');
     if(/^#[0-9a-fA-F]{6}$/.test(color))span.style.color=color;
+    const raw=String(run.text||'');
+    // Markdown simple, sans injection HTML ; conserve les styles du tableur.
+    span.textContent='';
+    const lines=raw.split('\n');
+    function appendInline(parent,value){
+      const pattern=/(\*\*([^*\n]+)\*\*|\*([^*\n]+)\*)/g;
+      let end=0;
+      for(const match of value.matchAll(pattern)){
+        parent.append(document.createTextNode(value.slice(end,match.index)));
+        parent.append(el(match[2]!==undefined?'strong':'em','',match[2]??match[3]));
+        end=match.index+match[0].length;
+      }
+      parent.append(document.createTextNode(value.slice(end)));
+    }
+    lines.forEach((line,i)=>{
+      const previous=container.lastChild;
+      const startsLine=i>0||!previous||previous.textContent.endsWith('\n');
+      const heading=startsLine?line.match(/^(#{1,6})[ \t]+(.+)$/):null;
+      if(heading){
+        const h=el('span','branchys-markdown-heading');
+        h.style.fontSize=heading[1].length===1?'1.35rem':'1.12rem';
+        appendInline(h,heading[2]);span.append(h);
+      }else if(startsLine&&/^[ \t]*---[ \t]*$/.test(line)){
+        span.append(el('span','branchys-markdown-rule'));
+      }else appendInline(span,line);
+      if(i<lines.length-1)span.append(document.createTextNode('\n'));
+    });
     container.append(span);
   }
 }
