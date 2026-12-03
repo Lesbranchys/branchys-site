@@ -55,6 +55,7 @@
 <p class="branchys-competition-intro">Les Branchy’s engagent une équipe dans le championnat de Bretagne de water-polo. Le club a remporté ce championnat pour la dernière fois en <strong>2024</strong>.</p>
 <section class="panel branchys-competition-news" aria-labelledby="branchys-news-heading">
   <h3 id="branchys-news-heading">📰 Comptes rendus des matchs</h3>
+  <p id="branchys-sync-status" class="branchys-ranking-status" role="status">Actualisation des comptes rendus…</p>
   <div id="branchys-competition-articles" aria-live="polite">
 <article class="branchys-article"><div class="branchys-article-date">07/11/2026</div><h4 class="branchys-article-title">1er match du championat de Bretagne à Rennes</h4><div class="branchys-article-body"><span style="font-weight:700;font-size:17pt">🤽 Les Branchy’s frappent fort à Rennes : 20 à 5 pour lancer la saison !</span>
 <span style="font-weight:700;font-size:11pt">Championnat de Bretagne – 1re journée</span>
@@ -213,16 +214,17 @@ function dateKey(value){
   }
   const d=Date.parse(valueText);return Number.isNaN(d)?0:d;
 }
+const syncStatus=document.getElementById("branchys-sync-status");
 let remoteUpdated=false;
 window.branchysCompetitionData = function(data){
-  remoteUpdated=true;
-  if(!data||typeof data!=='object'||data.error){
+  if(!data||typeof data!=='object'||data.error||!Array.isArray(data.articles)){
     console.warn('Compétition : réponse invalide',data);
     return;
   }
-  if(!Array.isArray(data.articles)||!data.articles.length){
-    if(!articlesBox.querySelector('.branchys-article'))
-      articlesBox.append(el('p','branchys-ranking-status','Les comptes rendus seront publiés prochainement.'));
+  remoteUpdated=true;
+  syncStatus.textContent='Comptes rendus actualisés le '+new Date().toLocaleString('fr-FR')+'.';
+  if(!data.articles.length){
+    articlesBox.replaceChildren(el('p','branchys-ranking-status','Les comptes rendus seront publiés prochainement.'));
   }else{
     articlesBox.replaceChildren();
     const sorted = [...data.articles].sort((a,b) => dateKey(b.date)-dateKey(a.date) || (Number(b.order)||0)-(Number(a.order)||0));
@@ -255,19 +257,49 @@ window.branchysCompetitionData = function(data){
   }
   table.append(tbody);wrapper.append(table);rankingBox.append(wrapper);
 };
-/* Les articles déjà publiés restent visibles si Google Apps Script échoue. */
-let attempt=0;
-function loadCompetitionData(){
-  attempt++;
-  const script=document.createElement('script');
-  script.async=true;
-  script.src=COMPETITION_SCRIPT_URL+(COMPETITION_SCRIPT_URL.includes('?')?'&':'?')+'ts='+Date.now()+'-'+attempt;
-  const retry=()=>{if(!remoteUpdated&&attempt<3)setTimeout(loadCompetitionData,attempt*1200);};
-  script.onerror=retry;
-  script.onload=retry;
-  document.head.append(script);
+/* Requête anonyme prioritaire : évite les conflits entre comptes Google.
+   Repli JSONP si le flux ne permet pas une lecture CORS. */
+let refreshing=false;
+async function loadCompetitionData(){
+  if(refreshing)return;
+  refreshing=true;
+  remoteUpdated=false;
+  const url=COMPETITION_SCRIPT_URL+(COMPETITION_SCRIPT_URL.includes('?')?'&':'?')+'ts='+Date.now();
+  try{
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),12000);
+    try{
+      const response=await fetch(url,{credentials:'omit',cache:'no-store',signal:controller.signal});
+      if(!response.ok)throw Error('HTTP '+response.status);
+      const raw=(await response.text()).trim();
+      const match=raw.match(/^branchysCompetitionData\(([\s\S]*)\);?$/);
+      if(!match)throw Error('Format du flux inattendu');
+      window.branchysCompetitionData(JSON.parse(match[1]));
+      if(!remoteUpdated)throw Error('Données invalides');
+    }finally{clearTimeout(timeout);}
+  }catch(error){
+    console.warn('Compétition : lecture anonyme indisponible, essai JSONP',error);
+    for(let i=0;i<2&&!remoteUpdated;i++){
+      await new Promise(resolve=>{
+        const script=document.createElement('script');
+        let timer;
+        const finish=()=>{clearTimeout(timer);script.remove();resolve();};
+        script.async=true;
+        script.onload=finish;
+        script.onerror=finish;
+        script.src=url+'-'+i;
+        timer=setTimeout(finish,12000);
+        document.head.append(script);
+      });
+    }
+  }finally{
+    if(!remoteUpdated)syncStatus.textContent='Actualisation indisponible : les informations affichées peuvent être anciennes.';
+    refreshing=false;
+  }
 }
 loadCompetitionData();
+setInterval(()=>{if(!document.hidden)loadCompetitionData();},300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadCompetitionData();});
 })();
 </script>
 </body>
