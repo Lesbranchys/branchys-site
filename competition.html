@@ -242,7 +242,31 @@ window.branchysCompetitionData = function(data){
     }
   }
   if(!Array.isArray(data.classement)||!data.classement.length){
-    return; /* Conserver le tableau indicatif initial si les données sont absentes. */
+    return; /* Conserver le classement déjà publié si le flux n'en contient pas. */
+  }
+  // Ne jamais écraser un classement plus récent par un ancien état d'Apps Script.
+  // Le Google Sheets est la source de référence, mais une ancienne version
+  // déployée du script peut renvoyer des chiffres périmés.
+  const teamKey=name=>String(name||'').toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+  const metrics=(j,bp,bc,pts)=>({j:Number(j),bp:Number(bp),bc:Number(bc),pts:Number(pts)});
+  const published=new Map(
+    Array.from(rankingBox.querySelectorAll('tbody tr'),tr=>{
+      const c=Array.from(tr.cells,cell=>cell.textContent.trim());
+      return [teamKey(c[1]),metrics(c[2],c[6],c[7],c[8])];
+    })
+  );
+  const received=new Map(data.classement.map(row=>[
+    teamKey(row.equipe),metrics(row.j,row.bp,row.bc,row.pts)
+  ]));
+  const isOlder=Array.from(published).some(([team,previous])=>{
+    const incoming=received.get(team);
+    return !incoming||['j','bp','bc','pts'].some(field=>
+      !Number.isFinite(incoming[field])||incoming[field]<previous[field]);
+  });
+  if(isOlder){
+    console.warn('Compétition : classement du flux plus ancien que le tableau affiché, conservation de la version récente.');
+    return;
   }
   rankingBox.replaceChildren();
   const wrapper=el('div','branchys-ranking-scroll'),table=el('table','branchys-ranking');
