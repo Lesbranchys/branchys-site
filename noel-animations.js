@@ -27,32 +27,32 @@
   }
 
   const mobile = window.matchMedia('(max-width: 700px)').matches;
-  for (let i = 0; i < (mobile ? 34 : 65); i++) {
+  for (let i = 0; i < (mobile ? 38 : 75); i++) {
     add('branchys-noel-flake', {
       '--x': between(0, 100).toFixed(2) + 'vw',
-      '--size': between(2, 5).toFixed(1) + 'px',
-      '--drift': between(-14, 14).toFixed(1) + 'vw',
-      '--duration': between(8, 20).toFixed(1) + 's',
+      '--size': between(4, 9).toFixed(1) + 'px',
+      '--drift': between(-18, 18).toFixed(1) + 'vw',
+      '--duration': between(7, 18).toFixed(1) + 's',
       '--delay': (-between(0, 20)).toFixed(1) + 's',
-      '--alpha': between(.40, .85).toFixed(2)
+      '--alpha': between(.65, .98).toFixed(2)
     });
   }
-  for (let i = 0; i < (mobile ? 10 : 24); i++) {
+  for (let i = 0; i < (mobile ? 14 : 34); i++) {
     add('branchys-noel-glitter', {
       '--x': between(3, 97).toFixed(2) + 'vw',
       '--y': between(6, 95).toFixed(2) + 'vh',
-      '--size': between(9, 20).toFixed(1) + 'px',
-      '--duration': between(2, 5).toFixed(1) + 's',
+      '--size': between(16, 32).toFixed(1) + 'px',
+      '--duration': between(1.2, 2.8).toFixed(1) + 's',
       '--delay': (-between(0, 5)).toFixed(1) + 's',
       '--tone': i % 3 === 0 ? '#ffe4a3' : i % 3 === 1 ? '#c1eaff' : '#f8e9ff'
     }, '✦');
   }
-  for (let i = 0; i < (mobile ? 3 : 6); i++) {
+  for (let i = 0; i < (mobile ? 4 : 7); i++) {
     add('branchys-noel-meteor', {
       '--x': between(0, 65).toFixed(1) + 'vw',
       '--y': between(8, 75).toFixed(1) + 'vh',
-      '--len': between(85, 180).toFixed(0) + 'px',
-      '--duration': between(8, 16).toFixed(1) + 's',
+      '--len': between(110, 220).toFixed(0) + 'px',
+      '--duration': between(7, 14).toFixed(1) + 's',
       '--delay': (-between(0, 16)).toFixed(1) + 's'
     });
   }
@@ -62,7 +62,7 @@
     const garland = document.createElement('div');
     garland.className = 'branchys-noel-garland branchys-noel-garland--' + side;
     const colors = ['#ffe08c', '#9be8ff', '#ff92c0', '#b5ffa6'];
-    const count = mobile ? 9 : 13;
+    const count = mobile ? 11 : 16;
     for (let i = 0; i < count; i++) {
       const bulb = document.createElement('span');
       bulb.className = 'branchys-noel-bulb';
