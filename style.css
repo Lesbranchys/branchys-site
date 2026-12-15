@@ -6,3 +6,82 @@
 .hero-photo { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; z-index: 0 !important; opacity: 1 !important; visibility: visible !important; }
 .hero::before { z-index: 1 !important; pointer-events: none; }
 .hero .inner { position: relative !important; z-index: 2 !important; }
+
+/* ============================================================
+   LES BRANCHY'S — THÈME TEMPORAIRE DE NOËL 2026
+   N'agit QUE sur l'accueil (identifié par .branchys-left-column).
+   Toutes les autres pages, les scripts, calendriers, actualités,
+   vidéos et inscriptions restent inchangés.
+   Pour retrouver le site classique en janvier : restaurer le
+   fichier style-classique-2026.css sous le nom style.css.
+   ============================================================ */
+body:has(.branchys-left-column){
+  background:linear-gradient(180deg,#f3f9ff 0,#fff 620px);
+}
+body:has(.branchys-left-column) .banner{
+  height:clamp(100px,12vw,170px)!important;
+  background-image:url('bandeau-noel-2026.webp')!important;
+  background-color:#074f9a!important;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+}
+body:has(.branchys-left-column) .banner img{display:none!important;}
+body:has(.branchys-left-column) .hero{
+  min-height:460px;
+  background:url('scene-noel-2026.webp') center center /cover no-repeat!important;
+}
+body:has(.branchys-left-column) .hero-photo{display:none!important;}
+body:has(.branchys-left-column) .hero::before{
+  background:linear-gradient(90deg,rgba(0,20,60,.26) 0%,rgba(0,20,60,.12) 36%,rgba(0,30,70,0) 58%)!important;
+  z-index:1!important;
+}
+/* Étoiles scintillantes, en mouvement lent, au-dessus du décor mais sous le texte. */
+body:has(.branchys-left-column) .hero::after{
+  content:"";position:absolute;inset:-14% 0 0;
+  z-index:1;pointer-events:none;opacity:.76;
+  background-image:
+    radial-gradient(2px 2px at 11% 22%,rgba(255,255,255,.95) 95%,transparent),
+    radial-gradient(3px 3px at 32% 71%,rgba(255,238,167,.90) 95%,transparent),
+    radial-gradient(2px 2px at 46% 12%,rgba(255,255,255,.96) 95%,transparent),
+    radial-gradient(3px 3px at 64% 38%,rgba(255,255,255,.96) 95%,transparent),
+    radial-gradient(2px 2px at 87% 68%,rgba(255,244,208,.88) 95%,transparent),
+    radial-gradient(2px 2px at 97% 23%,rgba(255,255,255,.90) 95%,transparent);
+  animation:branchys-noel-stars 5.5s ease-in-out infinite alternate;
+}
+@keyframes branchys-noel-stars{
+  0%{opacity:.35;transform:translate3d(0,0,0)}
+  50%{opacity:.95}
+  100%{opacity:.48;transform:translate3d(0,12px,0)}
+}
+body:has(.branchys-left-column) .hero .inner{
+  position:relative;z-index:2!important;
+}
+body:has(.branchys-left-column) .hero h1{
+  color:#fff;text-shadow:0 3px 17px rgba(0,17,48,.65);font-size:clamp(35px,4vw,55px);
+}
+body:has(.branchys-left-column) .hero h2{
+  color:#fff;text-shadow:0 2px 13px rgba(0,17,48,.8);max-width:480px;
+}
+body:has(.branchys-left-column) .branchys-calendar,
+body:has(.branchys-left-column) .branchys-news{
+  border-color:#eed9e5;
+  box-shadow:0 5px 25px rgba(18,72,131,.08);
+}
+body:has(.branchys-left-column) .branchys-calendar-heading h3::after,
+body:has(.branchys-left-column) .branchys-news h3::after{
+  content:" ✨";font-size:.77em;display:inline-block;
+  animation:branchys-noel-glow 2.8s ease-in-out infinite;
+}
+@keyframes branchys-noel-glow{0%,100%{opacity:.5;transform:scale(.94)}50%{opacity:1;transform:scale(1.13)}}
+@media(max-width:760px){
+  body:has(.branchys-left-column) .banner{background-position:left center!important;height:90px!important;}
+  body:has(.branchys-left-column) .hero{min-height:355px;background-position:60% center!important;}
+  body:has(.branchys-left-column) .hero h2{max-width:290px;font-size:23px;}
+  body:has(.branchys-left-column) .hero h1{font-size:36px;}
+}
+@media(prefers-reduced-motion:reduce){
+  body:has(.branchys-left-column) .hero::after,
+  body:has(.branchys-left-column) .branchys-calendar-heading h3::after,
+  body:has(.branchys-left-column) .branchys-news h3::after{animation:none!important;}
+}
