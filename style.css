@@ -7,6 +7,7 @@
 .hero::before { z-index: 1 !important; pointer-events: none; }
 .hero .inner { position: relative !important; z-index: 2 !important; }
 
+
 /* ============================================================
    LES BRANCHY'S — THÈME TEMPORAIRE DE NOËL 2026
    N'agit QUE sur l'accueil (identifié par .branchys-left-column).
@@ -19,17 +20,18 @@ body:has(.branchys-left-column){
   background:linear-gradient(180deg,#f3f9ff 0,#fff 620px);
 }
 body:has(.branchys-left-column) .banner{
-  height:clamp(100px,12vw,170px)!important;
+  height:auto!important; aspect-ratio:1679 / 199!important;
   background-image:url('bandeau-noel-2026.webp')!important;
   background-color:#074f9a!important;
   background-position:center center!important;
-  background-size:cover!important;
+  background-size:100% 100%!important;
   background-repeat:no-repeat!important;
 }
 body:has(.branchys-left-column) .banner img{display:none!important;}
 body:has(.branchys-left-column) .hero{
-  min-height:460px;
-  background:url('scene-noel-2026.webp') center center /cover no-repeat!important;
+  min-height:0!important;
+  width:100%;aspect-ratio:1679 / 556;
+  background:url('scene-noel-2026-complete.webp') center center / 100% 100% no-repeat!important;
 }
 body:has(.branchys-left-column) .hero-photo{display:none!important;}
 body:has(.branchys-left-column) .hero::before{
@@ -75,10 +77,12 @@ body:has(.branchys-left-column) .branchys-news h3::after{
 }
 @keyframes branchys-noel-glow{0%,100%{opacity:.5;transform:scale(.94)}50%{opacity:1;transform:scale(1.13)}}
 @media(max-width:760px){
-  body:has(.branchys-left-column) .banner{background-position:left center!important;height:90px!important;}
-  body:has(.branchys-left-column) .hero{min-height:355px;background-position:60% center!important;}
-  body:has(.branchys-left-column) .hero h2{max-width:290px;font-size:23px;}
-  body:has(.branchys-left-column) .hero h1{font-size:36px;}
+  body:has(.branchys-left-column) .banner{aspect-ratio:1679 / 199!important;height:auto!important;background-position:center center!important;}
+  body:has(.branchys-left-column) .hero{aspect-ratio:auto;min-height:0!important;display:flex;flex-direction:column;justify-content:flex-end; background-size:100% auto!important;background-position:center top!important;padding-top:33.115vw!important;}
+  body:has(.branchys-left-column) .hero .inner{margin:0;width:100%;padding:16px 5% 22px;background:#082f5a;max-width:none;}
+  body:has(.branchys-left-column) .hero h2{max-width:none;font-size:20px;margin-bottom:0;}
+  body:has(.branchys-left-column) .hero h1{font-size:31px;}
+  body:has(.branchys-left-column) .hero::after{height:33.115vw;bottom:auto;}
 }
 @media(prefers-reduced-motion:reduce){
   body:has(.branchys-left-column) .hero::after,
