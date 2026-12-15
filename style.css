@@ -101,8 +101,9 @@ body:has(.branchys-left-column){--branchys-noel-effects:1}
 }
 .branchys-noel-flake{
   position:absolute;left:var(--x);top:-8vh;width:var(--size);height:var(--size);
-  border-radius:50%;background:rgba(238,247,255,var(--alpha));
-  box-shadow:0 0 3px rgba(48,117,166,.38);
+  border-radius:50%;
+  background:rgba(255,255,255,var(--alpha));
+  box-shadow:0 0 6px rgba(255,255,255,.95),0 0 14px rgba(180,220,255,.70);
   animation:branchys-noel-snowfall var(--duration) linear var(--delay) infinite;
   will-change:transform;
 }
@@ -113,20 +114,22 @@ body:has(.branchys-left-column){--branchys-noel-effects:1}
 .branchys-noel-glitter{
   position:absolute;left:var(--x);top:var(--y);
   color:var(--tone);font-size:var(--size);line-height:1;
-  text-shadow:0 0 6px currentColor,0 0 11px currentColor;
+  text-shadow:0 0 8px currentColor,0 0 16px currentColor,0 0 26px rgba(255,255,255,.9);
   animation:branchys-noel-twinkle var(--duration) ease-in-out var(--delay) infinite;
   will-change:transform,opacity;
 }
 @keyframes branchys-noel-twinkle{
-  0%,100%{opacity:.13;transform:scale(.62) rotate(0deg)}
-  48%{opacity:.97;transform:scale(1.17) rotate(15deg)}
+  0%,100%{opacity:.18;transform:scale(.72) rotate(0deg)}
+  30%{opacity:.65;transform:scale(1.05) rotate(10deg)}
+  55%{opacity:1;transform:scale(1.35) rotate(18deg)}
+  75%{opacity:.78;transform:scale(1.12) rotate(8deg)}
 }
 .branchys-noel-meteor{
   position:absolute;left:var(--x);top:var(--y);
-  height:2px;width:var(--len);border-radius:999px;
+  height:3px;width:var(--len);border-radius:999px;
   opacity:0;
-  background:linear-gradient(90deg,transparent 0%,rgba(145,224,255,.32) 35%,#fff5ce 96%,#fff 100%);
-  box-shadow:0 0 7px rgba(150,225,255,.8);
+  background:linear-gradient(90deg,transparent 0%,rgba(145,224,255,.45) 30%,#fff2b8 88%,#ffffff 100%);
+  box-shadow:0 0 10px rgba(150,225,255,1),0 0 22px rgba(255,240,190,.9);
   animation:branchys-noel-shooting var(--duration) linear var(--delay) infinite;
   will-change:transform,opacity;
 }
@@ -150,17 +153,17 @@ body:has(.branchys-left-column){--branchys-noel-effects:1}
   background:linear-gradient(to bottom,transparent,rgba(49,113,142,.35) 6%,rgba(49,113,142,.35) 94%,transparent);
 }
 .branchys-noel-bulb{
-  position:absolute;left:6px;top:var(--top);
-  width:12px;height:14px;border:1px solid rgba(255,255,255,.65);
+  position:absolute;left:4px;top:var(--top);
+  width:16px;height:18px;border:1px solid rgba(255,255,255,.78);
   border-radius:50% 50% 55% 55%;
   background:var(--tone);
-  box-shadow:0 0 7px 2px var(--tone),0 0 19px var(--tone);
-  animation:branchys-noel-lights 2.8s ease-in-out var(--delay) infinite;
+  box-shadow:0 0 10px 3px var(--tone),0 0 24px 6px var(--tone);
+  animation:branchys-noel-lights 2.2s ease-in-out var(--delay) infinite;
   will-change:opacity,transform;
 }
 @keyframes branchys-noel-lights{
-  0%,100%{opacity:.40;transform:scale(.8)}
-  50%{opacity:1;transform:scale(1.08)}
+  0%,100%{opacity:.45;transform:scale(.82)}
+  50%{opacity:1;transform:scale(1.18)}
 }
 @media(max-width:700px){
   .branchys-noel-garland{width:16px}
