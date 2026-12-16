@@ -112,6 +112,7 @@ Championnat de Bretagne – Premier match à domicile, à Quimperlé.
   <div class="branchys-competition-side">
     <section class="panel branchys-competition-results" aria-labelledby="branchys-results-heading">
       <h3 id="branchys-results-heading">🤽 Résultats</h3>
+      <div id="branchys-results-list" aria-live="polite">
       <div class="branchys-match-result">
         <div class="branchys-match-date">12 décembre 2026 · 4e journée</div>
         <div class="branchys-match-teams"><span>Armoricaine Brest</span><strong>5 – 6</strong><span>C. Paul-Bert Rennes</span></div>
@@ -128,7 +129,8 @@ Championnat de Bretagne – Premier match à domicile, à Quimperlé.
         <div class="branchys-match-date">7 novembre 2026 · 1re journée</div>
         <div class="branchys-match-teams"><span>C. Paul-Bert Rennes</span><strong>5 – 20</strong><span>Les Branchy’s Quimperlé</span></div>
       </div>
-      <p class="branchys-ranking-status">Résultats connus au 16 décembre 2026 (championnat régional de Bretagne). Les scores individuels de cette rubrique sont actuellement renseignés manuellement ; le classement est calculé automatiquement à partir de la FFN.</p>
+      </div>
+      <p class="branchys-ranking-status" id="branchys-results-status">Résultats connus au 16 décembre 2026 (championnat régional de Bretagne). Le classement est actualisé automatiquement depuis la FFN ; la liste des scores sera également automatisée lors de la prochaine mise à jour Apps Script.</p>
       <p class="branchys-competition-sources"><a href="https://www.extranat.fr/waterpolo/cgi-bin/wp_results.php?action=structure&amp;structure=2855" target="_blank" rel="noopener noreferrer">Résultats FFN des Branchy’s</a><a href="https://www.extranat.fr/waterpolo/cgi-bin/wp_results.php?action=structure&amp;structure=490" target="_blank" rel="noopener noreferrer">Résultats FFN de Brest</a><a href="https://www.extranat.fr/waterpolo/cgi-bin/wp_results.php?action=structure&amp;structure=249" target="_blank" rel="noopener noreferrer">Résultats FFN de Rennes</a></p>
     </section>
     <section class="panel branchys-competition-classement" aria-labelledby="branchys-standings-heading">
@@ -161,6 +163,8 @@ Championnat de Bretagne – Premier match à domicile, à Quimperlé.
 const COMPETITION_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyeXRt_pUm6AweiABrU-ZOEpfTkWK5YhKKKaHULEZh5M0JMjTeuOlJfPSGnDPnxkRN_4w/exec';
 const rankingBox = document.getElementById('branchys-classement');
 const articlesBox = document.getElementById('branchys-competition-articles');
+const resultsBox = document.getElementById('branchys-results-list');
+const resultsStatus = document.getElementById('branchys-results-status');
 if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(COMPETITION_SCRIPT_URL)) return;
 
 function el(tag,cls,txt){
@@ -231,6 +235,30 @@ window.branchysCompetitionData = function(data){
   }
   remoteUpdated=true;
   syncStatus.textContent='Comptes rendus actualisés le '+new Date().toLocaleString('fr-FR')+'.';
+  // Affichage des scores individuels après la synchronisation de l'onglet « Matchs FFN ».
+  // En l'absence de données de matchs, conserver les quatre scores publiés dans le HTML.
+  if(Array.isArray(data.matchs) && data.matchs.length && resultsBox){
+    const valid=data.matchs.filter(m=>m && typeof m==='object' &&
+      typeof m.domicile==='string' && typeof m.exterieur==='string' &&
+      Number.isFinite(Number(m.scoreDomicile)) && Number.isFinite(Number(m.scoreExterieur)) &&
+      /^\\d{4}-\\d{2}-\\d{2}$/.test(String(m.date||'')));
+    if(valid.length){
+      resultsBox.replaceChildren();
+      valid.sort((a,b)=>String(b.date).localeCompare(String(a.date)) || Number(b.journee)-Number(a.journee));
+      for(const match of valid){
+        const box=el('div','branchys-match-result');
+        const date=String(match.date).split('-');
+        const info=el('div','branchys-match-date',date[2]+'/'+date[1]+'/'+date[0]+' · '+match.journee+'e journée');
+        const teams=el('div','branchys-match-teams');
+        teams.append(el('span','',match.domicile));
+        teams.append(el('strong','',match.scoreDomicile+' – '+match.scoreExterieur));
+        teams.append(el('span','',match.exterieur));
+        box.append(info,teams);
+        resultsBox.append(box);
+      }
+      if(resultsStatus)resultsStatus.textContent='Résultats du championnat régional, actualisés automatiquement depuis les données FFN (classement indicatif, sous réserve d’homologation).';
+    }
+  }
   if(!data.articles.length){
     articlesBox.replaceChildren(el('p','branchys-ranking-status','Les comptes rendus seront publiés prochainement.'));
   }else{
