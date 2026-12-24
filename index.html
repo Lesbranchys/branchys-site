@@ -24,7 +24,7 @@
 .branchys-news-entry:last-child{border-bottom:0}
 .branchys-news-date{font-size:.85rem;color:#a62672;font-weight:700;margin-bottom:5px}
 .branchys-news-title{font-size:1.08rem;font-weight:750;margin:0 0 7px}
-.branchys-news-text{margin:0;white-space:normal;overflow-wrap:anywhere;line-height:1.55}
+.branchys-news-text{margin:0;font-size:1rem;font-weight:400;white-space:normal;overflow-wrap:anywhere;line-height:1.55}
 /* Mise en forme des textes saisis dans Google Sheets avec la syntaxe Markdown. */
 .branchys-news-text p{margin:.35em 0 .85em}
 .branchys-news-text h4{font-size:1.15rem;color:#a62672;font-weight:800;margin:1.1em 0 .45em;line-height:1.3}
@@ -275,6 +275,16 @@
       runs.forEach(part => {
         for (const ch of String(part.text || '')) chars.push({ch, part});
       });
+      // Ne pas répéter le titre déjà présenté au-dessus de l'actualité.
+      const leadingText = chars.map(x => x.ch).join('');
+      const heading = String(item.title || '').trim();
+      if (heading && leadingText.trimStart().startsWith(heading)) {
+        const pos = leadingText.indexOf(heading);
+        chars.splice(0, pos + heading.length);
+      }
+      // Un gras appliqué à toute la cellule Sheets ne doit pas transformer
+      // l'intégralité du compte rendu en un titre géant.
+      const allBold = runs.length > 0 && runs.every(part => Boolean(part.bold));
       let markdownBold = false;
       let headingLevel = 0;
       let atLineStart = true;
@@ -286,12 +296,12 @@
         if (!chunk) return;
         const span = document.createElement('span');
         span.textContent = chunk;
-        if (chunkPart.bold || chunkBold || chunkHeading) span.style.fontWeight = '800';
+        if ((chunkPart.bold && !allBold) || chunkBold || chunkHeading) span.style.fontWeight = '800';
         if (chunkPart.italic) span.style.fontStyle = 'italic';
         if (chunkPart.underline) span.style.textDecoration = 'underline';
-        const size = Number(chunkPart.fontSize);
-        if (Number.isFinite(size) && size >= 8 && size <= 28) span.style.fontSize = size + 'pt';
-        else if (chunkHeading) span.style.fontSize = chunkHeading <= 2 ? '1.2em' : '1.08em';
+        // La police du Sheet (parfois 24 pt sur une cellule entière) n'est
+        // pas adaptée à la largeur du site : taille homogène sur le web.
+        if (chunkHeading) span.style.fontSize = chunkHeading <= 2 ? '1.15rem' : '1.05rem';
         if (chunkHeading) span.style.color = '#a62672';
         para.append(span);
         chunk = '';
