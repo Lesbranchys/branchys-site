@@ -180,6 +180,45 @@
 </div></footer>
 <script src="app.js"></script>
 <script>
+/* Normalisation des actualités : agit aussi sur le chargement CSV historique.
+   Les mises en forme déjà présentes restent intactes. */
+(function(){
+  'use strict';
+  const root = document.getElementById('branchys-actualites');
+  if (!root) return;
+  let processing = false;
+  function normalize(){
+    if (processing) return;
+    processing = true;
+    observer.disconnect();
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const targets = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.parentElement.closest('script,style,strong,b,code,pre')) continue;
+      if (/\*\*[^*\n]+\*\*/.test(node.nodeValue)) targets.push(node);
+    }
+    for (const node of targets) {
+      const parts = node.nodeValue.split(/(\*\*[^*\n]+\*\*)/g);
+      const frag = document.createDocumentFragment();
+      for (const part of parts) {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          const strong = document.createElement('strong');
+          strong.textContent = part.slice(2,-2);
+          frag.append(strong);
+        } else if (part) frag.append(document.createTextNode(part));
+      }
+      node.replaceWith(frag);
+    }
+    observer.observe(root, {childList:true,subtree:true,characterData:true});
+    processing = false;
+  }
+  const observer = new MutationObserver(normalize);
+  observer.observe(root, {childList:true,subtree:true,characterData:true});
+  normalize();
+})();
+</script>
+<script>
 /* Les Branchy's — mise en forme réelle de Google Sheets (via Apps Script).
    Après déploiement du Code.gs, remplacer uniquement l'URL ci-dessous.
    Ne pas modifier le code HTML des vidéos ni du calendrier. */
