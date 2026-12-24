@@ -228,18 +228,73 @@
       }
       const para = document.createElement('div'); para.className = 'branchys-news-text';
       para.style.whiteSpace = 'pre-wrap';
-      (item.runs || []).forEach(part => {
-        const span = document.createElement('span');
-        span.textContent = part.text || ''; // Utilise textContent : aucun HTML exécuté.
-        if (part.bold) span.style.fontWeight = '700';
-        if (part.italic) span.style.fontStyle = 'italic';
-        if (part.underline) span.style.textDecoration = 'underline';
-        const size = Number(part.fontSize);
-        if (Number.isFinite(size) && size >= 8 && size <= 28) {
-          span.style.fontSize = size + 'pt';
-        }
-        para.append(span);
+      // Conserver les styles réels du Sheet tout en interprétant les
+      // **passages gras** et les # titres saisis dans les cellules.
+      // Aucun HTML du Sheet n'est exécuté : tout est ajouté via textContent.
+      const runs = item.runs || [];
+      const chars = [];
+      runs.forEach(part => {
+        for (const ch of String(part.text || '')) chars.push({ch, part});
       });
+      let markdownBold = false;
+      let headingLevel = 0;
+      let atLineStart = true;
+      let chunk = '';
+      let chunkPart = null;
+      let chunkBold = false;
+      let chunkHeading = 0;
+      function flush() {
+        if (!chunk) return;
+        const span = document.createElement('span');
+        span.textContent = chunk;
+        if (chunkPart.bold || chunkBold || chunkHeading) span.style.fontWeight = '800';
+        if (chunkPart.italic) span.style.fontStyle = 'italic';
+        if (chunkPart.underline) span.style.textDecoration = 'underline';
+        const size = Number(chunkPart.fontSize);
+        if (Number.isFinite(size) && size >= 8 && size <= 28) span.style.fontSize = size + 'pt';
+        else if (chunkHeading) span.style.fontSize = chunkHeading <= 2 ? '1.2em' : '1.08em';
+        if (chunkHeading) span.style.color = '#a62672';
+        para.append(span);
+        chunk = '';
+      }
+      for (let i = 0; i < chars.length;) {
+        const c = chars[i].ch;
+        if (atLineStart && c === '#') {
+          let j = i;
+          while (j < chars.length && chars[j].ch === '#' && j - i < 6) j++;
+          if (j < chars.length && chars[j].ch === ' ') {
+            flush();
+            headingLevel = j - i;
+            i = j + 1;
+            atLineStart = false;
+            continue;
+          }
+        }
+        if ((c === '*' && chars[i + 1]?.ch === '*') ||
+            (c === '_' && chars[i + 1]?.ch === '_')) {
+          flush();
+          markdownBold = !markdownBold;
+          i += 2;
+          continue;
+        }
+        const part = chars[i].part;
+        if (chunkPart !== part || chunkBold !== markdownBold || chunkHeading !== headingLevel) {
+          flush();
+          chunkPart = part;
+          chunkBold = markdownBold;
+          chunkHeading = headingLevel;
+        }
+        chunk += c;
+        i++;
+        if (c === '\\n') {
+          flush();
+          headingLevel = 0;
+          atLineStart = true;
+        } else {
+          atLineStart = false;
+        }
+      }
+      flush();
       article.append(para); box.append(article);
     });
     observer.observe(box, {childList:true});
