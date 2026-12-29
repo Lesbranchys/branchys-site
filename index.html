@@ -25,6 +25,19 @@
 .branchys-news-date{font-size:.85rem;color:#a62672;font-weight:700;margin-bottom:5px}
 .branchys-news-title{font-size:1.08rem;font-weight:750;margin:0 0 7px}
 .branchys-news-text{margin:0;font-size:1rem;font-weight:400;white-space:normal;overflow-wrap:anywhere;line-height:1.55}
+/* Correctif actualités : taille stable, y compris face aux règles de style.css. */
+.branchys-news .branchys-news-entry .branchys-news-title,
+.branchys-news #branchys-actualites .branchys-news-title{font-size:18px !important;line-height:1.35 !important;font-weight:700 !important;margin:0 0 8px !important;letter-spacing:normal !important;text-transform:none !important}
+.branchys-news #branchys-actualites .branchys-news-text{font-size:16px !important;line-height:1.55 !important;font-weight:400 !important;white-space:pre-wrap !important;letter-spacing:normal !important;text-transform:none !important}
+.branchys-news #branchys-actualites .branchys-news-text span,
+.branchys-news #branchys-actualites .branchys-news-text p,
+.branchys-news #branchys-actualites .branchys-news-text strong,
+.branchys-news #branchys-actualites .branchys-news-text h1,
+.branchys-news #branchys-actualites .branchys-news-text h2,
+.branchys-news #branchys-actualites .branchys-news-text h3,
+.branchys-news #branchys-actualites .branchys-news-text h4,
+.branchys-news #branchys-actualites .branchys-news-text h5,
+.branchys-news #branchys-actualites .branchys-news-text h6{font-size:inherit !important;line-height:inherit !important;letter-spacing:normal !important}
 /* Mise en forme des textes saisis dans Google Sheets avec la syntaxe Markdown. */
 .branchys-news-text p{margin:.35em 0 .85em}
 .branchys-news-text h4{font-size:1.15rem;color:#a62672;font-weight:800;margin:1.1em 0 .45em;line-height:1.3}
@@ -263,7 +276,7 @@
       }
       if (item.title) {
         const title = document.createElement('h4'); title.className = 'branchys-news-title';
-        title.textContent = item.title; article.append(title);
+        title.textContent = String(item.title).replace(/^\s*#{1,6}\s*/, '').replace(/\*\*/g, '').trim(); article.append(title);
       }
       const para = document.createElement('div'); para.className = 'branchys-news-text';
       para.style.whiteSpace = 'pre-wrap';
@@ -277,10 +290,15 @@
       });
       // Ne pas répéter le titre déjà présenté au-dessus de l'actualité.
       const leadingText = chars.map(x => x.ch).join('');
-      const heading = String(item.title || '').trim();
-      if (heading && leadingText.trimStart().startsWith(heading)) {
-        const pos = leadingText.indexOf(heading);
-        chars.splice(0, pos + heading.length);
+      const heading = String(item.title || '').replace(/^\s*#{1,6}\s*/, '').replace(/\*\*/g, '').trim();
+      // Supprimer aussi le titre dupliqué si le contenu commence par # ou **.
+      const prefix = leadingText.match(/^\s*(?:#{1,6}\s*)?(?:\*\*)?/);
+      const offset = prefix ? prefix[0].length : 0;
+      if (heading && leadingText.slice(offset).startsWith(heading)) {
+        let end = offset + heading.length;
+        if (leadingText.slice(end, end + 2) === '**') end += 2;
+        while (end < leadingText.length && /[\r\n\s]/.test(leadingText[end])) end++;
+        chars.splice(0, end);
       }
       // Un gras appliqué à toute la cellule Sheets ne doit pas transformer
       // l'intégralité du compte rendu en un titre géant.
@@ -301,7 +319,7 @@
         if (chunkPart.underline) span.style.textDecoration = 'underline';
         // La police du Sheet (parfois 24 pt sur une cellule entière) n'est
         // pas adaptée à la largeur du site : taille homogène sur le web.
-        if (chunkHeading) span.style.fontSize = chunkHeading <= 2 ? '1.15rem' : '1.05rem';
+        // Les sous-titres ne doivent jamais grossir la police du corps de texte.
         if (chunkHeading) span.style.color = '#a62672';
         para.append(span);
         chunk = '';
